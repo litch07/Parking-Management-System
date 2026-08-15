@@ -123,14 +123,33 @@ const deleteVehicle = async (req, res, next) => {
             return res.status(403).json({ message: 'Access forbidden: you do not own this vehicle.' });
         }
 
+        // Manual check for active ties before allowing cascading delete
+        const permitModel = require('../models/permitModel');
+        const activePermits = await permitModel.getAllPermits(vehicleId, 'active');
+        if (activePermits && activePermits.length > 0) {
+            return res.status(409).json({ message: 'Cannot delete vehicle because it has an active permit.' });
+        }
+
+        const reservationModel = require('../models/reservationModel');
+        const activeReservations = await reservationModel.getAll({ vehicle_id: vehicleId, status: 'active' });
+        if (activeReservations && activeReservations.length > 0) {
+            return res.status(409).json({ message: 'Cannot delete vehicle because it has active reservations.' });
+        }
+
+        const parkingRecordModel = require('../models/parkingRecordModel');
+        const activeRecords = await parkingRecordModel.getAll({ vehicle_id: vehicleId, active: 'true' });
+        if (activeRecords && activeRecords.length > 0) {
+            return res.status(409).json({ message: 'Cannot delete vehicle because it is currently parked.' });
+        }
+
         try {
             await vehicleModel.deleteVehicle(vehicleId);
             res.status(200).json({ message: 'Vehicle deleted successfully' });
         } catch (dbError) {
-            // Handle foreign key constraint violations
+            // Fallback for any other constraint violations
             if (dbError.code === 'ER_ROW_IS_REFERENCED_2' || dbError.errno === 1451) {
                 return res.status(409).json({ 
-                    message: 'Cannot delete vehicle because it is linked to active permits, reservations, or parking records.' 
+                    message: 'Cannot delete vehicle because it is linked to other active records.' 
                 });
             }
             throw dbError;
