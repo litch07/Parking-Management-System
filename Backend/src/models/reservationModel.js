@@ -47,9 +47,12 @@ const create = async (conn, vehicleId, slotId, reservationDate, startTime, endTi
  */
 const getAll = async (filters = {}) => {
     let query = `
-        SELECT r.*, v.license_plate, v.user_id
+        SELECT r.*, v.license_plate, v.user_id,
+               ps.slot_number, pz.zone_name, pz.zone_type
         FROM Reservations r
         JOIN Vehicles v ON r.vehicle_id = v.vehicle_id
+        JOIN Parking_Slots ps ON r.slot_id = ps.slot_id
+        JOIN Parking_Zones pz ON ps.zone_id = pz.zone_id
         WHERE 1=1
     `;
     const params = [];
@@ -74,9 +77,12 @@ const getAll = async (filters = {}) => {
  */
 const getByUserId = async (userId, filters = {}) => {
     let query = `
-        SELECT r.*, v.license_plate, v.user_id
+        SELECT r.*, v.license_plate, v.user_id,
+               ps.slot_number, pz.zone_name, pz.zone_type
         FROM Reservations r
         JOIN Vehicles v ON r.vehicle_id = v.vehicle_id
+        JOIN Parking_Slots ps ON r.slot_id = ps.slot_id
+        JOIN Parking_Zones pz ON ps.zone_id = pz.zone_id
         WHERE v.user_id = ?
     `;
     const params = [userId];
@@ -101,9 +107,12 @@ const getByUserId = async (userId, filters = {}) => {
  */
 const getById = async (reservationId) => {
     const [rows] = await db.query(
-        `SELECT r.*, v.license_plate, v.user_id
+        `SELECT r.*, v.license_plate, v.user_id,
+                ps.slot_number, pz.zone_name, pz.zone_type
          FROM Reservations r
          JOIN Vehicles v ON r.vehicle_id = v.vehicle_id
+         JOIN Parking_Slots ps ON r.slot_id = ps.slot_id
+         JOIN Parking_Zones pz ON ps.zone_id = pz.zone_id
          WHERE r.reservation_id = ?`,
         [reservationId]
     );

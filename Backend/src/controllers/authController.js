@@ -82,6 +82,14 @@ const login = async (req, res, next) => {
             return res.status(401).json({ message: 'Invalid email or password.' });
         }
 
+        if (user.status === 'banned') {
+            return res.status(403).json({ message: 'Your account has been banned. Please contact administration.' });
+        }
+
+        if (user.status === 'restricted') {
+            return res.status(403).json({ message: 'Your account has been restricted. Please contact administration.' });
+        }
+
         // Generate JWT
         const token = jwt.sign(
             { user_id: user.user_id, role: user.role },
@@ -120,6 +128,14 @@ const getMe = async (req, res, next) => {
         const user = await userModel.findById(userId);
         if (!user) {
             return res.status(404).json({ message: 'User not found.' });
+        }
+
+        if (user.status === 'banned') {
+            return res.status(403).json({ message: 'Your account has been banned.' });
+        }
+
+        if (user.status === 'restricted') {
+            return res.status(403).json({ message: 'Your account has been restricted. Please contact administration.' });
         }
 
         res.status(200).json({ user });

@@ -2,7 +2,6 @@
 -- BRAC University Parking Management System — Seed Data
 -- =============================================================
 -- Safety: select database
-CREATE DATABASE IF NOT EXISTS brac_parking;
 USE brac_parking;
 
 -- Clear existing data from all tables before inserting seed data
@@ -41,12 +40,12 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- represents the password "Password123!" for all seed users.
 -- -----------------------------------------------------------
 INSERT INTO Users (name, email, password_hash, role, phone) VALUES
-('Rahim Uddin',     'rahim.uddin@g.bracu.ac.bd',    '$2b$10$0QabeDEKybeKpQosBKt3VumaVWpN3eHc/.4P7CP.bVobQ2B52t4M6',  'student',  '01712345678'),
-('Fatima Akter',    'fatima.akter@g.bracu.ac.bd',    '$2b$10$0QabeDEKybeKpQosBKt3VumaVWpN3eHc/.4P7CP.bVobQ2B52t4M6',  'student',  '01812345678'),
-('Dr. Kamal Hossain','kamal.hossain@bracu.ac.bd',    '$2b$10$0QabeDEKybeKpQosBKt3VumaVWpN3eHc/.4P7CP.bVobQ2B52t4M6',  'faculty',  '01912345678'),
-('Nasima Begum',    'nasima.begum@bracu.ac.bd',      '$2b$10$0QabeDEKybeKpQosBKt3VumaVWpN3eHc/.4P7CP.bVobQ2B52t4M6',  'staff',    '01612345678'),
-('Arif Rahman',     'arif.rahman@gmail.com',         '$2b$10$0QabeDEKybeKpQosBKt3VumaVWpN3eHc/.4P7CP.bVobQ2B52t4M6',  'visitor',  '01512345678'),
-('Admin User',      'admin@bracu.ac.bd',             '$2b$10$0QabeDEKybeKpQosBKt3VumaVWpN3eHc/.4P7CP.bVobQ2B52t4M6',  'admin',    '01412345678');
+('Rahim Uddin',     'rahim.uddin@g.bracu.ac.bd',    '$2b$10$Z8P.7jX4ZxNU9P5mlCNPke.rlBS8RNzLvFx3kEkikzTD5gZsJrB46',  'student',  '01712345678'),
+('Fatima Akter',    'fatima.akter@g.bracu.ac.bd',    '$2b$10$Z8P.7jX4ZxNU9P5mlCNPke.rlBS8RNzLvFx3kEkikzTD5gZsJrB46',  'student',  '01812345678'),
+('Dr. Kamal Hossain','kamal.hossain@bracu.ac.bd',    '$2b$10$Z8P.7jX4ZxNU9P5mlCNPke.rlBS8RNzLvFx3kEkikzTD5gZsJrB46',  'faculty',  '01912345678'),
+('Nasima Begum',    'nasima.begum@bracu.ac.bd',      '$2b$10$Z8P.7jX4ZxNU9P5mlCNPke.rlBS8RNzLvFx3kEkikzTD5gZsJrB46',  'staff',    '01612345678'),
+('Arif Rahman',     'arif.rahman@gmail.com',         '$2b$10$Z8P.7jX4ZxNU9P5mlCNPke.rlBS8RNzLvFx3kEkikzTD5gZsJrB46',  'visitor',  '01512345678'),
+('Admin User',      'admin@bracu.ac.bd',             '$2b$10$Z8P.7jX4ZxNU9P5mlCNPke.rlBS8RNzLvFx3kEkikzTD5gZsJrB46',  'admin',    '01412345678');
 
 
 -- -----------------------------------------------------------

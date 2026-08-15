@@ -55,7 +55,6 @@ const checkIn = async (req, res, next) => {
             const slot = slotRows[0];
 
             // --- Determine if the slot can accept this check-in ---
-            // Allowed statuses: 'available' (walk-in) or 'reserved' (if this vehicle has the reservation)
             if (slot.status === 'occupied') {
                 await conn.rollback();
                 return res.status(409).json({
@@ -72,21 +71,42 @@ const checkIn = async (req, res, next) => {
 
             let honoredReservationId = null;
 
-            if (slot.status === 'reserved') {
-                // Only allow check-in if this vehicle holds the active reservation on this slot
-                const activeRes = await reservationModel.findActiveForVehicleAndSlot(conn, vehicle_id, slot_id);
-                if (!activeRes) {
+            // Since reservations no longer set slot.status to 'reserved',
+            // we check the Reservations table directly to see if someone
+            // has an active reservation on this slot right now.
+            const activeRes = await reservationModel.findActiveForVehicleAndSlot(conn, vehicle_id, slot_id);
+
+            // Also check if *any* other vehicle has an active reservation
+            // covering the current time on this slot.
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            const nowTime = now.toTimeString().slice(0, 8); // HH:MM:SS
+            const [anyResRows] = await conn.execute(
+                `SELECT reservation_id, vehicle_id FROM Reservations
+                 WHERE slot_id = ?
+                   AND reservation_date = ?
+                   AND status = 'active'
+                   AND start_time <= ?
+                   AND end_time > ?`,
+                [slot_id, todayStr, nowTime, nowTime]
+            );
+
+            if (anyResRows.length > 0) {
+                const holdingRes = anyResRows[0];
+                if (holdingRes.vehicle_id === vehicle_id && activeRes) {
+                    // This vehicle holds the reservation — honor it
+                    await conn.execute(
+                        "UPDATE Reservations SET status = 'completed' WHERE reservation_id = ?",
+                        [activeRes.reservation_id]
+                    );
+                    honoredReservationId = activeRes.reservation_id;
+                } else {
+                    // Another vehicle holds the reservation — deny check-in
                     await conn.rollback();
                     return res.status(409).json({
-                        message: 'Slot is reserved by another vehicle. Check-in denied.'
+                        message: 'Slot is reserved by another vehicle for this time. Check-in denied.'
                     });
                 }
-                // Mark the reservation as completed since the vehicle is checking in
-                await conn.execute(
-                    "UPDATE Reservations SET status = 'completed' WHERE reservation_id = ?",
-                    [activeRes.reservation_id]
-                );
-                honoredReservationId = activeRes.reservation_id;
             }
 
             // slot.status is 'available' or was 'reserved' for this vehicle — proceed

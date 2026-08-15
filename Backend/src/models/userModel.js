@@ -6,7 +6,7 @@ const findByEmail = async (email) => {
 };
 
 const findById = async (id) => {
-    const [rows] = await db.execute('SELECT user_id, name, email, role, phone, created_at, updated_at FROM Users WHERE user_id = ?', [id]);
+    const [rows] = await db.execute('SELECT user_id, name, email, role, status, phone, created_at, updated_at FROM Users WHERE user_id = ?', [id]);
     return rows[0];
 };
 

@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans bg-brand-bg text-brand-ink antialiased;
+  }
+
+  h1 {
+    @apply text-3xl font-bold tracking-tight text-brand-blue;
+  }
+
+  h2 {
+    @apply text-xl font-semibold text-brand-ink;
+  }
+
+  h3 {
+    @apply text-lg font-medium text-brand-ink;
+  }
+}

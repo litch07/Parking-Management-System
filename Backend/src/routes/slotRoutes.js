@@ -7,6 +7,7 @@ const requireRole = require('../middleware/role');
 router.use(authMiddleware);
 
 router.post('/', requireRole('admin'), slotController.createSlot);
+router.get('/availability', slotController.getSlotAvailability);
 router.get('/', slotController.getSlots);
 router.get('/:id', slotController.getSlotById);
 router.put('/:id', requireRole('admin'), slotController.updateSlot);
